@@ -6,12 +6,12 @@ Every solution folder is exactly what I handed in: the code plus the written par
 
 ## Contents
 
-| Module | Solution | Topic | Result |
-|--------|----------|-------|--------|
-| Emne 1 | [`rotation-cipher`](Emne%201/rotation-cipher) | JavaScript: rotation cipher for the 29-letter Norwegian alphabet, QUnit tests, MVC split (`logic.js`, `view.js`, `controller.js`) | Passed |
-| Emne 2 | Not yet | Agile | |
-| Emne 3 | Not yet | C# / .NET | |
+| Module | Solution | Topic | Result | Live |
+|--------|----------|-------|--------|------|
+| Emne 1 | [`rotation-cipher`](Emne%201/rotation-cipher) | JavaScript: rotation cipher for the 29-letter Norwegian alphabet, QUnit tests, MVC split (`logic.js`, `view.js`, `controller.js`) | Passed | [App](https://malinfossum.github.io/intro-exams/Emne%201/rotation-cipher/) · [Tests](https://malinfossum.github.io/intro-exams/Emne%201/rotation-cipher/unitTests.html) |
+| Emne 2 | Not yet | Agile | | |
+| Emne 3 | Not yet | C# / .NET | | |
 
 ## Running a solution
 
-No build step. Open `index.html` in a browser to use the app, and `unitTests.html` to run the QUnit tests (QUnit loads from a CDN, so the tests need a network connection).
+The web solutions run live on GitHub Pages (see the Live column). To run one locally there is no build step: open `index.html` in a browser to use the app, and `unitTests.html` to run the QUnit tests (QUnit loads from a CDN, so the tests need a network connection).
