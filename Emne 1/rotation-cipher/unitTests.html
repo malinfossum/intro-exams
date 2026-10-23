@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotation cipher – enhetstester</title>
+  <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.26.0.css">
+</head>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+  <script src="https://code.jquery.com/qunit/qunit-2.26.0.js"></script>
+  <script src="src/logic.js"></script>
+
+  <script>
+    QUnit.test("små bokstaver forskyves riktig", (assert) => {
+      const input = "abc";
+      const expected = "opq";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("æ, ø og å bretter rundt til starten av alfabetet", (assert) => {
+      const input = "æøå";
+      const expected = "lmn";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("store bokstaver forblir store", (assert) => {
+      const input = "ÆØÅ";
+      const expected = "LMN";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("blandet store og små bokstaver håndteres riktig", (assert) => {
+      const input = "Bjørn";
+      const expected = "Pxmcø";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("mellomrom og tegnsetting er uendret", (assert) => {
+      const input = "Hei, verden!";
+      const expected = "Vsw, gscrsø!";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("tall er uendret", (assert) => {
+      const input = "abc123";
+      const expected = "opq123";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("tom tekst gir tom tekst", (assert) => {
+      const input = "";
+      const expected = "";
+      const actual = encrypt(input);
+      assert.equal(actual, expected);
+    });
+
+    QUnit.test("decrypt reverserer encrypt fullstendig", (assert) => {
+      const input = "Blåbærsyltetøy smaker godt, sa Åse i 2026!";
+      const actual = decrypt(encrypt(input));
+      assert.equal(actual, input);
+    });
+
+    QUnit.test("chifferet er ikke selv-omvendt", (assert) => {
+      const input = "Blåbærsyltetøy smaker godt, sa Åse i 2026!";
+      const actual = encrypt(encrypt(input));
+      assert.notEqual(actual, input);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotation cipher</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <main>
+    <h1>Rotation cipher</h1>
+
+    <label for="inputText">Tekst:</label>
+    <textarea id="inputText" rows="4"></textarea>
+
+    <div class="buttons">
+      <button id="encryptButton" type="button">Krypter</button>
+      <button id="decryptButton" type="button">Dekrypter</button>
+    </div>
+
+    <h2>Resultat:</h2>
+    <output id="resultText" for="inputText"></output>
+  </main>
+
+  <script src="src/logic.js"></script>
+  <script src="src/view.js"></script>
+  <script src="src/controller.js"></script>
+</body>
+</html>

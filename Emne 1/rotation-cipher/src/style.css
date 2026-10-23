@@ -1,0 +1,93 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  color: #e6e6e6;
+  background: #121212;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.5);
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.75rem;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: #a9d8ff;
+  border-bottom: 2px solid #2a2a2a;
+}
+
+h2,
+label {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9aa4b2;
+}
+
+h2 {
+  margin-top: 1.5rem;
+}
+
+textarea,
+output {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  font-family: Consolas, monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #e6e6e6;
+  background: #101010;
+  border: 1px solid #3a3a3a;
+  border-radius: 0.5rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+output {
+  min-height: 3rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button {
+  flex: 1;
+  height: 2.75rem;
+  font: inherit;
+  font-weight: 600;
+  color: #121212;
+  background: #7cc4ff;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: #a9d8ff;
+}
