@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="UTF-8">
+    <title>Kino – enhetstester</title>
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.26.0.css">
+</head>
+<body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture">
+        <div id="app"></div>
+        <div id="announcer"></div>
+    </div>
+    <script src="https://code.jquery.com/qunit/qunit-2.26.0.js"></script>
+    <script src="model.js"></script>
+    <script src="common.js"></script>
+    <script src="view.js"></script>
+    <script src="controller.js"></script>
+
+    <script>
+        const startViewState = structuredClone(model.viewState);
+        const startReservations = structuredClone(model.data.reservations);
+
+        QUnit.hooks.beforeEach(() => {
+            model.viewState = structuredClone(startViewState);
+            model.data.reservations = structuredClone(startReservations);
+        });
+
+        QUnit.module('Hjelpefunksjoner');
+
+        QUnit.test('ingen forestilling er valgt når appen starter', (assert) => {
+            const actual = getSelectedShowing();
+            assert.equal(actual, null);
+        });
+
+        QUnit.test('getSelectedShowing gir forestillingen som er valgt', (assert) => {
+            model.viewState.selectedShowingId = 2;
+            const actual = getSelectedShowing().title;
+            assert.equal(actual, 'Fjellbekken');
+        });
+
+        QUnit.test('et reservert sete er opptatt på sin egen forestilling', (assert) => {
+            const actual = isSeatTaken(2, 'D3');
+            assert.true(actual);
+        });
+
+        QUnit.test('samme sete er ledig på en annen forestilling', (assert) => {
+            const actual = isSeatTaken(1, 'D3');
+            assert.false(actual);
+        });
+
+        QUnit.module('Velge forestilling');
+
+        QUnit.test('bytte av forestilling nullstiller valgte seter og melding', (assert) => {
+            selectShowing(1);
+            toggleSeat('A1');
+            model.viewState.message = 'Gammel melding';
+            selectShowing(2);
+            assert.equal(model.viewState.selectedShowingId, 2);
+            assert.deepEqual(model.viewState.selectedSeats, []);
+            assert.equal(model.viewState.message, '');
+        });
+
+        QUnit.test('klikk på samme forestilling beholder valgte seter', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            selectShowing(2);
+            assert.deepEqual(model.viewState.selectedSeats, ['A1']);
+        });
+
+        QUnit.module('Velge seter');
+
+        QUnit.test('et ledig sete blir valgt', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            assert.deepEqual(model.viewState.selectedSeats, ['A1']);
+        });
+
+        QUnit.test('et valgt sete blir valgt bort ved nytt klikk', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            toggleSeat('A1');
+            assert.deepEqual(model.viewState.selectedSeats, []);
+        });
+
+        QUnit.test('et opptatt sete kan ikke velges, og brukeren får vite hvorfor', (assert) => {
+            selectShowing(2);
+            toggleSeat('D3');
+            assert.deepEqual(model.viewState.selectedSeats, []);
+            assert.equal(model.viewState.message, 'Sete D3 er allerede reservert.');
+            assert.true(model.viewState.isError);
+        });
+
+        QUnit.test('maks 6 seter kan velges', (assert) => {
+            selectShowing(2);
+            const seats = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'];
+            for (const seat of seats) {
+                toggleSeat(seat);
+            }
+            assert.equal(model.viewState.selectedSeats.length, 6);
+            assert.false(model.viewState.selectedSeats.includes('A7'));
+            assert.true(model.viewState.isError);
+        });
+
+        QUnit.module('Reservere');
+
+        QUnit.test('uten forestilling lagres ingenting', (assert) => {
+            reserve();
+            assert.equal(model.viewState.message, 'Velg en forestilling.');
+            assert.equal(model.data.reservations.length, startReservations.length);
+        });
+
+        QUnit.test('navn med bare mellomrom regnes som tomt', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            model.viewState.name = '   ';
+            model.viewState.phone = '12345678';
+            reserve();
+            assert.equal(model.viewState.message, 'Fyll inn navn.');
+        });
+
+        QUnit.test('telefonnummeret må ha nøyaktig 8 siffer', (assert) => {
+            const invalidPhones = ['1234567', '123456789', '1234-5678', 'abcdefgh', ''];
+            selectShowing(2);
+            toggleSeat('A1');
+            model.viewState.name = 'Test Testesen';
+            for (const phone of invalidPhones) {
+                model.viewState.phone = phone;
+                reserve();
+                assert.equal(model.viewState.message, 'Telefonnummeret må bestå av nøyaktig 8 siffer.', `«${phone}» avvises`);
+            }
+        });
+
+        QUnit.test('telefonnummer med mellomrom godtas og lagres uten mellomrom', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = ' 912 34 567 ';
+            reserve();
+            const actual = model.data.reservations[model.data.reservations.length - 1].phone;
+            assert.equal(actual, '91234567');
+        });
+
+        QUnit.test('uten valgte seter lagres ingenting', (assert) => {
+            selectShowing(2);
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '12345678';
+            reserve();
+            assert.equal(model.viewState.message, 'Velg minst ett sete.');
+            assert.equal(model.data.reservations.length, startReservations.length);
+        });
+
+        QUnit.test('ugyldig reservasjon beholder valgte seter og skjema', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '123';
+            reserve();
+            assert.deepEqual(model.viewState.selectedSeats, ['A1']);
+            assert.equal(model.viewState.name, 'Test Testesen');
+            assert.equal(model.viewState.phone, '123');
+        });
+
+        QUnit.test('reserve() avviser flere seter enn maks, og beholder valg og skjema', (assert) => {
+            selectShowing(2);
+            model.viewState.selectedSeats = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'];
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '12345678';
+            reserve();
+            assert.equal(model.viewState.message, 'Du kan reservere maks 6 seter om gangen.');
+            assert.true(model.viewState.isError);
+            assert.equal(model.data.reservations.length, startReservations.length);
+            assert.equal(model.viewState.selectedSeats.length, 7);
+            assert.equal(model.viewState.name, 'Test Testesen');
+            assert.equal(model.viewState.phone, '12345678');
+        });
+
+        QUnit.test('reserve() avviser et sete som er blitt opptatt etter at det ble valgt', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            toggleSeat('A2');
+            model.data.reservations.push({ showingId: 2, name: 'Annen kunde', phone: '99999999', seats: ['A2'] });
+            const countBefore = model.data.reservations.length;
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '12345678';
+            reserve();
+            assert.equal(model.viewState.message, 'Sete A2 er allerede reservert.');
+            assert.true(model.viewState.isError);
+            assert.equal(model.data.reservations.length, countBefore);
+            assert.deepEqual(model.viewState.selectedSeats, ['A1', 'A2']);
+            assert.equal(model.viewState.name, 'Test Testesen');
+            assert.equal(model.viewState.phone, '12345678');
+            toggleSeat('A2');
+            assert.deepEqual(model.viewState.selectedSeats, ['A1'], 'det opptatte setet kan velges bort');
+        });
+
+        QUnit.test('gyldig reservasjon lagres, og setene blir opptatt', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            toggleSeat('A2');
+            model.viewState.name = ' Test Testesen ';
+            model.viewState.phone = '12345678';
+            reserve();
+            const expected = { showingId: 2, name: 'Test Testesen', phone: '12345678', seats: ['A1', 'A2'] };
+            const actual = model.data.reservations[model.data.reservations.length - 1];
+            assert.deepEqual(actual, expected);
+            assert.true(isSeatTaken(2, 'A1'));
+        });
+
+        QUnit.test('setene i reservasjonen sorteres', (assert) => {
+            selectShowing(2);
+            toggleSeat('B5');
+            toggleSeat('B4');
+            toggleSeat('A7');
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '12345678';
+            reserve();
+            const actual = model.data.reservations[model.data.reservations.length - 1].seats;
+            assert.deepEqual(actual, ['A7', 'B4', 'B5']);
+        });
+
+        QUnit.test('gyldig reservasjon nullstiller valg og skjema og viser bekreftelse', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            model.viewState.name = 'Test Testesen';
+            model.viewState.phone = '12345678';
+            reserve();
+            assert.deepEqual(model.viewState.selectedSeats, []);
+            assert.equal(model.viewState.name, '');
+            assert.equal(model.viewState.phone, '');
+            assert.equal(model.viewState.message, 'Takk, Test Testesen! Reservasjonen er bekreftet. Fjellbekken, Lørdag 21.11.26 kl. 16:00. Sete A1. Totalpris: 110 kr.');
+            assert.false(model.viewState.isError);
+        });
+
+        QUnit.module('Visning');
+
+        QUnit.test('salen tegnes ikke før en forestilling er valgt', (assert) => {
+            const actual = createHall();
+            assert.equal(actual, '');
+        });
+
+        QUnit.test('salen har 48 seter, og de opptatte er merket', (assert) => {
+            selectShowing(2);
+            const hall = document.getElementById('app');
+            assert.equal(hall.querySelectorAll('.hall .seat').length, 48);
+            assert.equal(hall.querySelectorAll('.hall .seat.taken').length, 6);
+        });
+
+        QUnit.test('oppsummeringen viser antall seter og totalpris', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            toggleSeat('A2');
+            const actual = createSummary();
+            assert.true(actual.includes('Valgte seter: 2'));
+            assert.true(actual.includes('Totalpris: 220 kr'));
+            assert.true(actual.includes('(A1, A2)'));
+        });
+
+        QUnit.test('bekreftelsen viser film, seter og totalpris i fet skrift', (assert) => {
+            selectShowing(3);
+            toggleSeat('D2');
+            toggleSeat('D3');
+            model.viewState.name = '<b>Test</b>';
+            model.viewState.phone = '12345678';
+            reserve();
+            const message = document.getElementById('app').querySelector('.message.success');
+            const bold = [...message.querySelectorAll('strong')].map((element) => element.textContent);
+            assert.deepEqual(bold, ['Siste stopp', 'D2, D3', '280 kr']);
+            assert.true(message.textContent.includes('Lørdag 21.11.26 kl. 21:00'));
+            assert.equal(message.querySelector('.message-title').textContent, 'Takk, <b>Test</b>! Reservasjonen er bekreftet.');
+        });
+
+        QUnit.module('Tilgjengelighet');
+
+        QUnit.test('hvert sete har en tekst som sier rad, nummer og status', (assert) => {
+            selectShowing(2);
+            toggleSeat('A1');
+            const app = document.getElementById('app');
+            assert.equal(app.querySelector('#seat-A1').getAttribute('aria-label'), 'Rad A, sete 1, valgt');
+            assert.equal(app.querySelector('#seat-A2').getAttribute('aria-label'), 'Rad A, sete 2, ledig');
+            assert.equal(app.querySelector('#seat-D3').getAttribute('aria-label'), 'Rad D, sete 3, opptatt');
+        });
+
+        QUnit.test('valgt forestilling er markert som trykket', (assert) => {
+            selectShowing(2);
+            const app = document.getElementById('app');
+            assert.equal(app.querySelector('#showing-2').getAttribute('aria-pressed'), 'true');
+            assert.equal(app.querySelector('#showing-1').getAttribute('aria-pressed'), 'false');
+        });
+
+        QUnit.test('meldingen skrives også til området skjermleseren leser opp', (assert) => {
+            selectShowing(2);
+            toggleSeat('D3');
+            const actual = document.getElementById('announcer').textContent;
+            assert.equal(actual, 'Sete D3 er allerede reservert.');
+        });
+
+        QUnit.test('fokus blir på setet etter at siden er tegnet på nytt', (assert) => {
+            selectShowing(2);
+            document.getElementById('seat-B2').focus();
+            toggleSeat('B2');
+            assert.equal(document.activeElement.id, 'seat-B2');
+        });
+
+        QUnit.test('tegn fra brukeren vises som tekst, ikke som HTML', (assert) => {
+            const actual = escapeHtml('<b>"Ola" & co</b>');
+            assert.equal(actual, '&lt;b&gt;&quot;Ola&quot; &amp; co&lt;/b&gt;');
+        });
+    </script>
+</body>
+</html>
