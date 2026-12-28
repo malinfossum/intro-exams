@@ -1,6 +1,6 @@
 # Intro-exams
 
-My exam submissions at Fagskolen GET Academy, Intro programme, autumn 2026. One folder per module and one subfolder per solution. Each module is added here once it has been graded.
+My exam submissions at Fagskolen GET Academy, Intro program, autumn 2026. One folder per module and one subfolder per solution. Each module is added here once it has been graded.
 
 Every solution folder is exactly what I handed in: the code plus the written part as a PDF in Norwegian (`oppgave-2.pdf` in Emne 1, `tekstbesvarelse.pdf` in Emne 2). The exam papers themselves are not in this repository.
 
